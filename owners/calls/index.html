@@ -149,6 +149,22 @@ html { scroll-behavior: smooth; }
 @media (min-width: 640px) { .hero { padding-top: 44px; } .wrap { max-width: 600px; } }
 @media (prefers-reduced-motion: reduce) { .btn:active { transform: none; } }
 </style>
+<!-- Google tag (gtag.js), G-Z9P19V7V52: on the pages our ads open only (Steven, 2026-11-29).
+     Skipped for Do Not Track and Global Privacy Control, as /privacy/#landing-pages says, and on previews. -->
+<script>
+(function () {
+  if (navigator.doNotTrack === "1" || navigator.globalPrivacyControl) return;
+  if (!/^(www\.)?kynossstudios\.com$/.test(location.hostname) || /[?&]preview\b/.test(location.search)) return;
+  var s = document.createElement("script");
+  s.async = true;
+  s.src = "https://www.googletagmanager.com/gtag/js?id=G-Z9P19V7V52";
+  document.head.appendChild(s);
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { dataLayer.push(arguments); };
+  gtag("js", new Date());
+  gtag("config", "G-Z9P19V7V52");
+})();
+</script>
 </head>
 <body>
 <header class="top">
@@ -232,7 +248,7 @@ html { scroll-behavior: smooth; }
 </footer>
 
 <script>
-/* Counting: one tiny beacon per event per page load, with no cookies, no storage, no IP address kept and no ad click id sent. */
+/* Our own counting: one tiny beacon per event per page load, with no cookies, no storage, no IP address kept and no ad click id sent. */
 (function () {
   var COUNT_ON = true;                                    
   var COUNT_URL = "https://demo.kynossstudios.com/lp";    /* the counter host the Pandemoni tap page already uses */
