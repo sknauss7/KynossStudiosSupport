@@ -219,9 +219,9 @@ html { scroll-behavior: smooth; }
     <h2 id="close-h">Get a free example for your business</h2>
     <p>Tell us a little and we'll make one for you. A person replies, usually within a day.</p>
     <form class="start" data-intake="https://kynoss-intake.kynossstudios.workers.dev/lead" novalidate>
-      <label>Your name<input name="name" autocomplete="name" maxlength="100" required></label>
+      <label>Your name <i>(optional)</i><input name="name" autocomplete="name" maxlength="100"></label>
       <label>Business name<input name="business" autocomplete="organization" maxlength="150"></label>
-      <label>What would you hand off first?<textarea name="about" rows="2" maxlength="1500" placeholder="e.g. Writing quotes at night and chasing unpaid invoices" required></textarea></label>
+      <label>What would you hand off first? <i>(optional)</i><textarea name="about" rows="2" maxlength="1500" placeholder="e.g. Writing quotes at night and chasing unpaid invoices"></textarea></label>
       <label>Email or phone <i>(so we can send your example)</i><input name="contact" autocomplete="email" maxlength="200" required></label>
       <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
       <button class="btn main" type="submit" data-ev="form"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>Send, and get my example</button>
@@ -299,16 +299,22 @@ html { scroll-behavior: smooth; }
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var f = form.elements;
-    if (!f.name.value.trim() || !f.contact.value.trim() || !f.about.value.trim()) {
-      say("Please add your name, what you'd hand off, and an email or phone number.", true); return;
+    /* Only a way to reply is required (2026-12-02): an ad visitor pressed Send on a part-filled form and left. */
+    if (!f.contact.value.trim()) {
+      say("Please add an email or phone number so we can reply.", true); return;
     }
     button.disabled = true; say("Sending\u2026");
     fetch(form.getAttribute("data-intake"), { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: f.name.value, contact: f.contact.value, business: f.business.value,
-        about: "[paperwork page] " + f.about.value, website: f.website.value, elapsed_ms: Date.now() - started, page: location.pathname }) })
+      body: JSON.stringify({ name: f.name.value.trim() || "(no name given)", contact: f.contact.value, business: f.business.value,
+        about: "[paperwork page] " + (f.about.value.trim() || "(nothing written)"), website: f.website.value, elapsed_ms: Date.now() - started, page: location.pathname }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return { r: r, b: b }; }); })
       .then(function (x) {
-        if (x.r.ok && x.b.ok) { form.hidden = true; form.nextElementSibling.hidden = false; return; }
+        if (x.r.ok && x.b.ok) {
+          form.hidden = true; form.nextElementSibling.hidden = false;
+          /* Tell Google a message was delivered, with nothing typed in the form; only where its tag loaded. */
+          try { if (window.gtag) gtag("event", "generate_lead", { page_type: "paperwork" }); } catch (e) {}
+          return;
+        }
         button.disabled = false;
         if (x.b.error === "contact") say("That email or phone number doesn't look right. Could you check it?", true);
         else if (x.b.error === "rate") say("That's a lot of messages in a short time. Please try again in an hour, or email us.", true);
