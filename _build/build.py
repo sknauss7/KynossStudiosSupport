@@ -684,6 +684,9 @@ def main():
         f"TEL;TYPE=WORK,VOICE:{card['tel']}", f"EMAIL;TYPE=WORK:{card['email']}", f"URL:{site['studio']['domain']}",
         "NOTE:AI systems for small businesses. Call to try our AI manager.", "END:VCARD"]) + "\r\n")
     # /owners/<type>/: the landing page for one search ad each (Kynoss, 2026-11-15). Standalone files copied as they are; noindex, not in the sitemap or search.
+    # /estimate/: the price estimator (Kynoss; Steven, 2026-12-02). A standalone file copied as it is; not in the sitemap or search yet.
+    (ROOT / "estimate").mkdir(exist_ok=True)
+    (ROOT / "estimate" / "index.html").write_text((BUILD / "estimate.html").read_text(encoding="utf-8"), encoding="utf-8")
     for f in sorted((BUILD / "owners").glob("*.html")):
         dest = ROOT / "owners" / f.stem / "index.html"
         dest.parent.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Kynoss owns this page: the price estimator (Steven, 2026-12-02). Standalone, kept in _build/estimate.html. Prices: Steven 2026-10-27; movers are Kynoss's estimates, docs/marketing/estimator-mockup/estimates.md in the Kynoss repo. -->
+<title>What would your system cost? · Kynoss Studios</title>
+<meta name="description" content="A rough monthly figure for a custom system built around your small business. Pick your team size and what you'd want handled. No setup fee.">
+<link rel="canonical" href="https://kynossstudios.com/estimate/">
+<meta name="theme-color" content="#F5F7FA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1522" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Bricolage Grotesque"; src: url("/assets/fonts/bricolage-latin.woff2") format("woff2"); font-weight: 200 800; font-stretch: 75% 100%; font-display: swap; }
+:root {
+  --paper: #F5F7FA; --surface: #FFFFFF; --ink: #172033; --slate: #586377; --line: #DCE1E9;
+  --signal: #2B54E0; --signal-ink: #FFFFFF; --signal-soft: #E9EEFD;
+  --screen: #172033; --screen-ink: #F2F5FA; --screen-dim: #A9B4C8; --screen-line: #2C3854;
+  --note: #FFF4D6; --note-ink: #5A4300; --bad: #B3261E;
+  --display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --text: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #0F1522; --surface: #161E2E; --ink: #E8EDF6; --slate: #9AA5B8; --line: #253046;
+  --signal: #7C9BFF; --signal-ink: #0F1522; --signal-soft: #1B2543;
+  --screen: #1C2640; --screen-ink: #E8EDF6; --screen-dim: #9AA5B8; --screen-line: #33405F;
+  --note: #33290A; --note-ink: #F1DDA0; --bad: #FF8A80; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #0F1522; --surface: #161E2E; --ink: #E8EDF6; --slate: #9AA5B8; --line: #253046;
+  --signal: #7C9BFF; --signal-ink: #0F1522; --signal-soft: #1B2543;
+  --screen: #1C2640; --screen-ink: #E8EDF6; --screen-dim: #9AA5B8; --screen-line: #33405F;
+  --note: #33290A; --note-ink: #F1DDA0; --bad: #FF8A80; color-scheme: dark; }
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.5 var(--text); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, fieldset, legend { margin: 0; padding: 0; }
+fieldset { border: 0; min-width: 0; }
+ul { list-style: none; }
+a { color: var(--signal); }
+:focus-visible { outline: 3px solid var(--signal); outline-offset: 3px; border-radius: 8px; }
+[hidden] { display: none !important; }
+
+.mock { background: var(--note); color: var(--note-ink); font-size: 14px; }
+.mock-in, .bar-in, .wrap, .foot-in { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.mock-in { padding-block: 8px; }
+.bar { border-bottom: 1px solid var(--line); background: var(--surface); }
+.bar-in { padding-block: 14px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; font: 700 18px/1 var(--display); color: var(--ink); text-decoration: none; }
+.mark { width: 18px; height: 21px; color: var(--signal); flex: none; }
+
+.wrap { padding-block: 32px 150px; display: grid; gap: 32px; }
+.intro { display: grid; gap: 10px; max-width: 34em; }
+h1 { font: 750 clamp(30px, 6vw, 46px)/1.08 var(--display); letter-spacing: -0.02em; text-wrap: balance; }
+.lede { color: var(--slate); font-size: 18px; }
+.cols { display: grid; gap: 32px; }
+.qs { display: grid; gap: 36px; min-width: 0; }
+.q { display: grid; gap: 12px; }
+.q h2, .q legend { font: 700 22px/1.2 var(--display); text-wrap: balance; }
+.q legend { margin-bottom: 12px; }
+.hint { color: var(--slate); font-size: 15px; }
+
+.sizes, .vol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.size { position: relative; }
+.size input, .pick input, .calls input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.size > span { display: grid; gap: 2px; padding: 12px 14px; min-height: 68px; height: 100%; align-content: center; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); }
+.size b { font: 700 19px/1.1 var(--display); }
+.size small { color: var(--slate); font-size: 14px; }
+.size input:checked + span { border-color: var(--signal); background: var(--signal-soft); box-shadow: inset 0 0 0 1px var(--signal); }
+.size input:focus-visible + span, .pick input:focus-visible + span, .calls input:focus-visible + span { outline: 3px solid var(--signal); outline-offset: 3px; }
+
+.calls { position: relative; display: block; }
+.calls > span { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); }
+.calls .txt { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.calls .txt b { font-weight: 650; }
+.calls .txt small { color: var(--slate); font-size: 15px; }
+.sw { flex: none; width: 50px; height: 30px; border-radius: 15px; background: var(--slate); opacity: .55; position: relative; transition: background .15s, opacity .15s; }
+.sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #FFFFFF; transition: transform .15s; }
+.calls input:checked + span { border-color: var(--signal); }
+.calls input:checked + span .sw { background: var(--signal); opacity: 1; }
+.calls input:checked + span .sw::after { transform: translateX(20px); }
+
+.tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+.tag { font-size: 12px; line-height: 1; padding: 4px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--slate); background: var(--surface); }
+.tag.mv { border-color: var(--signal); color: var(--signal); font-weight: 650; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 8px; color: var(--slate); font-size: 14px; align-items: center; }
+
+.groups { display: grid; gap: 8px; }
+.group { border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface); }
+.group summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; cursor: pointer; list-style: none; font: 700 17px/1.2 var(--display); }
+.group summary::-webkit-details-marker { display: none; }
+.group summary .cnt { font: 500 14px/1 var(--text); color: var(--slate); display: inline-flex; align-items: center; gap: 8px; }
+.group summary .cnt::after { content: ""; width: 8px; height: 8px; border-right: 2px solid var(--slate); border-bottom: 2px solid var(--slate); transform: rotate(45deg); margin-top: -4px; }
+.group[open] summary .cnt::after { transform: rotate(-135deg); margin-top: 4px; }
+.picks { display: grid; gap: 0; padding: 0 8px 8px; }
+.pick { position: relative; display: block; }
+.pick > span { display: flex; gap: 12px; align-items: flex-start; padding: 10px 8px; border-radius: 10px; }
+.box { flex: none; width: 22px; height: 22px; margin-top: 1px; border: 2px solid var(--slate); border-radius: 6px; display: grid; place-items: center; }
+.box svg { width: 14px; height: 14px; opacity: 0; color: var(--signal-ink); }
+.pick .t { display: grid; gap: 1px; min-width: 0; }
+.pick .t b { font-weight: 600; }
+.pick .t small { color: var(--slate); font-size: 15px; display: none; }
+.pick input:checked + span { background: var(--signal-soft); }
+.pick input:checked + span .box { background: var(--signal); border-color: var(--signal); }
+.pick input:checked + span .box svg { opacity: 1; }
+.other { width: 100%; min-height: 96px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; resize: vertical; }
+
+.est { background: var(--screen); color: var(--screen-ink); border-radius: 18px; padding: 24px; display: grid; gap: 16px; align-content: start; scroll-margin-top: 16px; }
+.est .lbl { font: 600 13px/1 var(--text); letter-spacing: .08em; text-transform: uppercase; color: var(--screen-dim); }
+.fig { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.fig .n { font: 750 clamp(44px, 9vw, 60px)/1 var(--display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.fig .n.words { font-size: clamp(26px, 6vw, 32px); letter-spacing: -0.01em; line-height: 1.15; }
+.fig .per { color: var(--screen-dim); }
+.lines { display: grid; font-size: 15px; }
+.lines li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 1px solid var(--screen-line); font-variant-numeric: tabular-nums; }
+.lines li span:first-child { color: var(--screen-dim); }
+.lines li.down span:last-child { color: #7BE0A6; }
+.lines li.sep { border-top-width: 2px; }
+.chosen { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.chosen li { font-size: 13px; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--screen-line); }
+.cta { font: 700 17px/1 var(--text); min-height: 52px; width: 100%; border: 0; border-radius: 12px; background: #FFFFFF; color: #2B54E0; cursor: pointer; padding: 0 20px; }
+.cta[disabled] { opacity: .6; cursor: default; }
+.send { display: grid; gap: 10px; }
+.send label { display: grid; gap: 4px; font-size: 14px; color: var(--screen-dim); }
+.send input { font: inherit; color: #172033; background: #FFFFFF; border: 0; border-radius: 10px; padding: 12px; min-height: 48px; width: 100%; }
+.send .hp { position: absolute; left: -9999px; }
+.status { font-size: 14px; min-height: 1.2em; }
+.status.bad { color: #FFB4AB; }
+.said { font-size: 15px; background: var(--screen-line); border-radius: 10px; padding: 12px; }
+.fine { color: var(--screen-dim); font-size: 14px; }
+.fine a { color: var(--screen-ink); }
+
+.dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--screen); color: var(--screen-ink); border-top: 1px solid var(--screen-line);
+  padding: 12px max(16px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.dock-in { max-width: 1080px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dock .n { font: 750 24px/1 var(--display); font-variant-numeric: tabular-nums; }
+.dock small { display: block; color: var(--screen-dim); font-size: 13px; margin-top: 3px; }
+.dock a { flex: none; font-weight: 700; font-size: 15px; text-decoration: none; background: #FFFFFF; color: #2B54E0; padding: 12px 16px; border-radius: 10px; }
+
+.foot { border-top: 1px solid var(--line); color: var(--slate); font-size: 14px; padding-bottom: 96px; }
+.foot-in { padding-block: 24px; display: grid; gap: 6px; }
+.foot a { color: var(--slate); margin-right: 14px; }
+
+@media (min-width: 560px) { .sizes { grid-template-columns: repeat(4, minmax(0, 1fr)); } .picks { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pick .t small { display: block; } }
+@media (min-width: 900px) {
+  .cols { grid-template-columns: minmax(0, 1fr) 360px; align-items: start; gap: 48px; }
+  .est { position: sticky; top: calc(20px + env(safe-area-inset-top, 0px)); }
+  .dock { display: none; }
+  .wrap { padding-block: 48px 80px; }
+  .foot { padding-bottom: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .sw, .sw::after { transition: none; } }
+</style>
+</head>
+<body>
+<div class="bar"><div class="bar-in">
+  <a class="brand" href="/"><svg class="mark" viewBox="0 0 437 507" aria-hidden="true"><path fill="currentColor" d="M437 0 193 295 339 492 237 492 137 358 0 507 0 31 85 120 85 293 145 235Z"/></svg><span>Kynoss Studios</span></a>
+</div></div>
+
+<main class="wrap" id="page">
+  <div class="intro">
+    <h1>See roughly what your system would cost.</h1>
+    <p class="lede">We build custom software for running a small business, with AI built in. Tell us your size and what you'd want handled, and the figure moves as you choose.</p>
+    <p class="hint">A rough estimate, not a quote.</p>
+  </div>
+
+  <div class="cols">
+    <form class="qs" id="f" novalidate>
+      <fieldset class="q" id="size">
+        <legend>How many people work in your business?</legend>
+        <div class="sizes">
+          <label class="size"><input type="radio" name="size" id="size-solo" value="solo"><span><b>1–2</b><small>One or two people</small></span></label>
+          <label class="size"><input type="radio" name="size" id="size-crew" value="crew"><span><b>3–6</b><small>A small crew</small></span></label>
+          <label class="size"><input type="radio" name="size" id="size-team" value="team"><span><b>7–10</b><small>A full team</small></span></label>
+          <label class="size"><input type="radio" name="size" id="size-fleet" value="fleet"><span><b>11+</b><small>11 or more</small></span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="q">
+        <legend>How many customers text or message you on a normal day?</legend>
+        <div class="vol">
+          <label class="size"><input type="radio" name="vol" id="vol-steady" value="steady" checked><span><b>Up to about 25</b><small>Most small businesses</small></span></label>
+          <label class="size"><input type="radio" name="vol" id="vol-busy" value="busy"><span><b>More than 25</b><small>A busy line all day</small><span class="tags"><span class="tag mv" id="busyTag"></span></span></span></label>
+        </div>
+        <p class="hint" style="margin-top:12px">This sets your figure once, for the use you expect. After that there are no limits within fair use, and no charge per message.</p>
+      </fieldset>
+
+      <div class="q">
+        <h2>Should it answer your calls?</h2>
+        <label class="calls"><input type="checkbox" id="calls"><span>
+          <span class="txt"><b>Answer calls when you can't</b><small>A friendly AI picks up, takes the details and passes them to you. No limit on minutes, within fair use.</small><span class="tags"><span class="tag mv" id="callsTag"></span></span></span>
+          <span class="sw" aria-hidden="true"></span>
+        </span></label>
+      </div>
+
+      <div class="q">
+        <h2>What would you like it to handle?</h2>
+        <p class="hint">Everything here is included in your monthly figure unless it shows a price. Two things lower the figure:</p>
+        <p class="key"><span>Nothing marked</span><span class="tag">Texts customers</span><span>takes $25 off.</span></p>
+        <p class="key"><span>Little or nothing marked</span><span class="tag">Uses AI</span><span>takes $10 off.</span></p>
+        <div class="groups" id="groups"></div>
+        <textarea class="other" id="other" maxlength="600" aria-label="Something we haven't listed" placeholder="Something we haven't listed? Describe it here and we'll talk it through on the call."></textarea>
+      </div>
+    </form>
+
+    <aside class="est" id="est">
+      <span class="lbl">Your rough estimate</span>
+      <div class="fig" aria-live="polite"><span class="n words" id="n">Pick your team size</span><span class="per" id="per"></span></div>
+      <ul class="lines" id="lines"></ul>
+      <div>
+        <span class="lbl">You'd like it to handle</span>
+        <ul class="chosen" id="chosen"></ul>
+      </div>
+      <button class="cta" type="button" id="cta">Get my exact figure</button>
+      <form class="send" id="send" hidden novalidate data-intake="https://kynoss-intake.kynossstudios.workers.dev/lead">
+        <label>Email or phone<input name="contact" autocomplete="email" maxlength="200" required></label>
+        <label>Your name (optional)<input name="name" autocomplete="name" maxlength="100"></label>
+        <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+        <button class="cta" type="submit">Send my choices</button>
+        <p class="status" role="status" aria-live="polite"></p>
+        <p class="fine">We use this only to reply to you, and never share or sell it. <a href="/privacy/#contact-form">How it's kept</a>. If you leave a phone number, we'll call rather than text.</p>
+      </form>
+      <p class="said" id="thanks" hidden>Thanks, it's on its way. We'll reply personally, usually within a day, to set up your free 20-minute call.</p>
+      <p class="fine">A rough estimate, not a quote. Your exact figure comes after a free 20-minute call. Some items are a concept of what we'd build for you.</p>
+    </aside>
+  </div>
+</main>
+
+<div class="dock"><div class="dock-in">
+  <div><span class="n" id="dn">Pick your team size</span><small id="dsub">to see a rough figure</small></div>
+  <a href="#est" id="dlink">See what's in it</a>
+</div></div>
+<footer class="foot"><div class="foot-in">
+  <p><strong>Kynoss Studios LLC</strong>, Jacksonville, Florida</p>
+  <p><a href="/">Home</a><a href="/systems/">Custom systems</a><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="mailto:support@kynossstudios.com">support@kynossstudios.com</a></p>
+</div></footer>
+<script>
+(function () {
+  var MOCK = false;
+  var PLAN = { solo: ['Solo', 89, 25, '1-2 people'], crew: ['Crew', 129, 59, '3-6 people'], team: ['Team', 199, 149, '7-10 people'] };
+  var NO_TEXT = 25, LIGHT_AI = 10, BUSY_TEXT = 30, BUSY_AI = 10, LANG = 15, PHOTO = 10;
+  /* id, name, description, texts customers (1 or 0), AI weight (under 5 in total counts as light), ticked at the start */
+  var GROUPS = [
+    ['Customers', [
+      ['msgs', 'Reply to messages and inquiries', 'Texts, emails and website forms. Drafted for you, sent when you approve.', 1, 11, 1],
+      ['missed', 'Text back missed calls', 'A caller who missed you hears from you anyway.', 1, 0, 0],
+      ['quotes', 'Quotes for your customers', 'Priced from your own price list.', 0, 2, 1],
+      ['photoq', 'Quotes from photos', 'A customer sends pictures. You get a priced draft to approve.', 1, 5, 0],
+      ['booking', 'Bookings and reminders', 'Customers pick a time and hear before the visit.', 1, 0, 1],
+      ['follow', 'Follow-ups', 'Nobody who asked for a quote is forgotten.', 1, 0, 0],
+      ['reviews', 'Review requests', 'Asked after a good job, at the right time.', 1, 0, 0],
+      ['lang', 'Multi-language support', 'Customers and crew write in their language. You read in yours. One price, however many languages.', 0, 15, 0]]],
+    ['Money', [
+      ['invoices', 'Invoices', 'Made from the job, ready to send.', 0, 0, 1],
+      ['pay', 'Card payments', 'Customers pay from the invoice. Card fees go to the card processor.', 0, 0, 0],
+      ['late', 'Reminders on unpaid invoices', 'Polite, on your schedule.', 1, 0, 0],
+      ['receipts', 'Receipts and expenses', 'Snap a photo. It is filed and totaled.', 0, 2, 0]]],
+    ['Running the day', [
+      ['brief', 'A morning summary', 'Today\'s work and what needs you.', 0, 1, 1],
+      ['team', 'Your team\'s schedule', 'Each person gets their day.', 0, 0, 0],
+      ['hours', 'Staff hours', 'Clock in from a phone. Totals ready for payroll.', 0, 0, 0],
+      ['stock', 'Stock and supplies', 'Know what is low before you run out.', 0, 0, 0],
+      ['photos', 'Customer records and photos', 'Every job, message and photo under one name.', 0, 0, 0],
+      ['app', 'An app for you and your team', 'Alerts and approvals on your phone.', 0, 0, 0]]],
+    ['Numbers and current tools', [
+      ['dash', 'A live dashboard', 'Sales, jobs and what is owed, on one screen.', 0, 0, 0],
+      ['ask', 'Ask your system a question', '"How did March compare to last year?" Answered from your own records.', 0, 2, 0],
+      ['connect', 'Works with software you keep', 'Your records brought over, and shared with a program you want to keep using.', 0, 0, 0]]]
+  ];
+  var PRESET = { paperwork: ['quotes', 'invoices', 'late', 'follow', 'brief'], calls: ['msgs', 'missed', 'booking', 'brief'] };
+  var ITEMS = {}; GROUPS.forEach(function (g) { g[1].forEach(function (p) { ITEMS[p[0]] = p; }); });
+  var CHECK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 4.8"/></svg>';
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { text: '' };
+
+  /* arriving from an ad page: ?for=paperwork|calls&size=solo|crew|team|fleet&calls=1 */
+  var q = {}; location.search.replace(/[?&]([a-z]+)=([a-z0-9]+)/g, function (m, k, v) { q[k] = v; });
+  var pre = PRESET[q['for']];
+
+  function tags(p) {
+    var t = '';
+    if (p[0] === 'lang') t += '<span class="tag mv">+ $' + LANG + ' a month</span>';
+    if (p[0] === 'photoq') t += '<span class="tag mv">+ $' + PHOTO + ' a month</span>';
+    if (p[3]) t += '<span class="tag">Texts customers</span>';
+    if (p[4] >= 2) t += '<span class="tag">Uses AI</span>';
+    return t ? '<span class="tags">' + t + '</span>' : '';
+  }
+  $('groups').innerHTML = GROUPS.map(function (g, gi) {
+    return '<details class="group"' + (gi === 0 ? ' open' : '') + '><summary><span>' + g[0] + '</span><span class="cnt" id="cnt-' + gi + '"></span></summary><div class="picks">' + g[1].map(function (p) {
+      var on = pre ? pre.indexOf(p[0]) >= 0 : p[5];
+      return '<label class="pick"><input type="checkbox" id="p-' + p[0] + '" value="' + p[0] + '"' + (on ? ' checked' : '') +
+        '><span><span class="box">' + CHECK + '</span><span class="t"><b>' + p[1] + '</b><small>' + p[2] + '</small>' + tags(p) + '</span></span></label>';
+    }).join('') + '</div></details>';
+  }).join('');
+  if (q.size && $('size-' + q.size)) $('size-' + q.size).checked = true;
+  if (q.calls ? q.calls === '1' : q['for'] === 'calls') $('calls').checked = true;
+
+  function line(a, b, cls) { return '<li' + (cls ? ' class="' + cls + '"' : '') + '><span>' + a + '</span><span>' + b + '</span></li>'; }
+
+  function draw() {
+    var size = (document.querySelector('input[name=size]:checked') || {}).value || '';
+    var busy = (document.querySelector('input[name=vol]:checked') || {}).value === 'busy';
+    var calls = $('calls').checked, rows = '', big, per = '', sub, words = true;
+    var picked = [].map.call(document.querySelectorAll('.pick input:checked'), function (i) { return ITEMS[i.value]; });
+    var has = function (id) { return picked.some(function (p) { return p[0] === id; }); };
+    var texts = picked.some(function (p) { return p[3]; }), ai = 0;
+    picked.forEach(function (p) { ai += p[4]; });
+    var lightAI = ai < 5, busyDelta = (texts ? BUSY_TEXT : 0) + (lightAI ? 0 : BUSY_AI), busyAdd = busy ? busyDelta : 0;
+    var plan = PLAN[size];
+
+    $('busyTag').textContent = size === 'fleet' ? 'In your quote' : busyDelta ? '+ $' + busyDelta + ' a month' : 'No change for these choices';
+    $('callsTag').textContent = size === 'fleet' ? 'In your quote' : plan ? '+ $' + plan[2] + ' a month' : '+ $25 to $149 a month, by team size';
+
+    if (!size) {
+      big = 'Pick your team size'; sub = 'to see a rough figure';
+      state.text = 'No team size picked';
+    } else if (size === 'fleet') {
+      big = 'Let\'s talk'; sub = 'larger teams are priced per person';
+      rows = line('11 or more people', 'priced per person') + line('Calls answered', calls ? 'in your quote' : 'not chosen');
+      state.text = '11+ people, priced per person; ' + (busy ? 'busy line' : 'steady') + '; calls answered: ' + (calls ? 'yes' : 'no');
+    } else {
+      var total = plan[1] + (calls ? plan[2] : 0) + busyAdd + (has('lang') ? LANG : 0) + (has('photoq') ? PHOTO : 0) - (texts ? 0 : NO_TEXT) - (lightAI ? LIGHT_AI : 0);
+      big = '$' + total; per = 'a month'; sub = 'a month, roughly · no setup fee'; words = false;
+      rows = line(plan[0] + ' plan', '$' + plan[1]);
+      if (calls) rows += line('Calls answered', '+ $' + plan[2]);
+      if (busyAdd) rows += line('A busy line', '+ $' + busyAdd);
+      if (has('photoq')) rows += line('Quotes from photos', '+ $' + PHOTO);
+      if (has('lang')) rows += line('Multi-language support', '+ $' + LANG);
+      if (!texts) rows += line('No texting to customers', '− $' + NO_TEXT, 'down');
+      if (lightAI) rows += line('Light on AI', '− $' + LIGHT_AI, 'down');
+      state.text = 'About $' + total + ' a month (' + plan[0] + ', ' + plan[3] + '); ' + (busy ? 'busy line' : 'steady') + '; calls answered: ' + (calls ? 'yes' : 'no');
+    }
+    if (size) rows += line('Setup fee', '$0', 'sep') + line('Commitment', 'none') + line('Usage limits', 'none, within fair use');
+    $('n').textContent = big; $('n').className = 'n' + (words ? ' words' : ''); $('per').textContent = per; $('lines').innerHTML = rows;
+    $('dn').textContent = words ? big : 'About ' + big; $('dsub').textContent = sub;
+    $('dlink').textContent = size ? 'See what\'s in it' : 'Start'; $('dlink').setAttribute('href', size ? '#est' : '#size');
+    var shown = picked.slice(0, 6).map(function (p) { return '<li>' + p[1] + '</li>'; });
+    if (picked.length > 6) shown.push('<li>+ ' + (picked.length - 6) + ' more</li>');
+    $('chosen').innerHTML = picked.length ? shown.join('') : '<li>Nothing ticked yet</li>';
+    GROUPS.forEach(function (g, gi) {
+      var n = g[1].filter(function (p) { return $('p-' + p[0]).checked; }).length;
+      $('cnt-' + gi).textContent = n ? n + ' chosen' : 'none yet';
+    });
+    state.text += '. Wants: ' + (picked.map(function (p) { return p[1]; }).join(', ') || 'nothing ticked') + '.';
+  }
+
+  $('f').addEventListener('change', draw);
+  $('f').addEventListener('submit', function (e) { e.preventDefault(); });
+  $('cta').addEventListener('click', function () { $('cta').hidden = true; $('send').hidden = false; $('send').elements.contact.focus(); });
+
+  var form = $('send'), started = Date.now(), status = form.querySelector('.status'), button = form.querySelector('button');
+  function say(t, bad) { status.textContent = t; status.className = 'status' + (bad ? ' bad' : ''); }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = form.elements;
+    if (!f.contact.value.trim()) { say('Please add an email or phone number so we can reply.', true); return; }
+    if (MOCK) { form.hidden = true; $('thanks').hidden = false; $('thanks').textContent = 'Mock-up: nothing was sent. On the website this sends your choices and figure to us, and we reply to set up the call.'; return; }
+    var note = $('other').value.trim();
+    button.disabled = true; say('Sending\u2026');
+    fetch(form.getAttribute('data-intake'), { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: f.name.value.trim() || '(no name given)', contact: f.contact.value, business: '',
+        about: ('[estimate page] ' + state.text + (note ? ' Note: ' + note : '')).slice(0, 1900), website: f.website.value, elapsed_ms: Date.now() - started, page: location.pathname }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return { r: r, b: b }; }); })
+      .then(function (x) {
+        if (x.r.ok && x.b.ok) { form.hidden = true; $('thanks').hidden = false; return; }
+        button.disabled = false;
+        if (x.b.error === 'contact') say('That email or phone number doesn\'t look right. Could you check it?', true);
+        else if (x.b.error === 'rate') say('That\'s a lot of messages in a short time. Please try again in an hour, or email us.', true);
+        else say('Something went wrong sending that. Please try again, or email us at support@kynossstudios.com.', true);
+      })
+      .catch(function () { button.disabled = false; say('We couldn\'t reach the server. Please try again, or email us at support@kynossstudios.com.', true); });
+  });
+  draw();
+})();
+</script>
+</body>
+</html>
