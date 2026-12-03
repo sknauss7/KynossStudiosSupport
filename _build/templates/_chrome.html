@@ -79,7 +79,7 @@
 </div>
 <dialog class="ks-search" id="ks-search" aria-label="Search">
   <form role="search">
-    {{ glyph("search") | replace('aria-hidden="true"', 'aria-hidden="true" width="20" height="20"') }}
+    {{ glyph("search") | replace('aria-hidden="true"'|safe, 'aria-hidden="true" width="20" height="20"'|safe) }}
     <input type="search" placeholder="Search apps and help" aria-label="Search apps and help" autocomplete="off">
   </form>
   <ul class="ks-search-results" aria-live="polite"></ul>

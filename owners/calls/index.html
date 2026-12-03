@@ -337,6 +337,8 @@ html { scroll-behavior: smooth; }
     if (!f.contact.value.trim()) {
       say("Please add an email or phone number so we can reply.", true); return;
     }
+    /* Turnstile showed its tick box and it isn't ticked yet: don't post, leave the widget and the form as they are. */
+    if (tsId !== null && window.turnstile && !tsToken) { say("One more step: tick the \"Verify you are human\" box above the button, then press Send again.", true); return; }
     button.disabled = true; say("Sending\u2026");
     var token = tsToken; tsReset();
     fetch(form.getAttribute("data-intake"), { method: "POST", headers: { "Content-Type": "application/json" },

@@ -213,6 +213,8 @@
         say("Please add your name, an email or phone number, and a line about what you'd like off your plate.", true);
         return;
       }
+      /* Turnstile showed its tick box and it isn't ticked yet: don't post, leave the widget and the form as they are. */
+      if (tsId !== null && window.turnstile && !tsToken) { say("One more step: tick the \"Verify you are human\" box above the button, then press Send again.", true); return; }
       button.disabled = true;
       say("Sending…");
       var token = tsToken; tsReset();
