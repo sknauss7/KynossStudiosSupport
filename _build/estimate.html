@@ -348,10 +348,24 @@ h1 { font: 750 clamp(30px, 6vw, 46px)/1.08 var(--display); letter-spacing: -0.02
 
   $('f').addEventListener('change', draw);
   $('f').addEventListener('submit', function (e) { e.preventDefault(); });
-  $('cta').addEventListener('click', function () { $('cta').hidden = true; $('send').hidden = false; $('send').elements.contact.focus(); });
+  $('cta').addEventListener('click', function () { $('cta').hidden = true; $('send').hidden = false; $('send').elements.contact.focus(); if (!MOCK) tsMount(); });
 
   var form = $('send'), started = Date.now(), status = form.querySelector('.status'), button = form.querySelector('button');
   function say(t, bad) { status.textContent = t; status.className = 'status' + (bad ? ' bad' : ''); }
+  /* Cloudflare Turnstile: one widget above the button; its token goes in the post as cf-turnstile-response. */
+  var tsId = null, tsToken = '', tsBox = document.createElement('div');
+  button.parentNode.insertBefore(tsBox, button);
+  function tsMount() {
+    if (tsId !== null) return;
+    var go = function () {
+      if (tsId !== null) return;
+      tsId = turnstile.render(tsBox, { sitekey: '0x4AAAAAAGehUkmlAdGaOvaE', size: 'flexible', appearance: 'interaction-only',
+        callback: function (t) { tsToken = t; }, 'expired-callback': function () { tsToken = ''; }, 'error-callback': function () { tsToken = ''; } });
+    };
+    if (window.turnstile) return go();
+    var s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async = true; s.onload = go; document.head.appendChild(s);
+  }
+  function tsReset() { tsToken = ''; if (tsId !== null) { try { turnstile.reset(tsId); } catch (e) {} } }
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var f = form.elements;
@@ -359,9 +373,10 @@ h1 { font: 750 clamp(30px, 6vw, 46px)/1.08 var(--display); letter-spacing: -0.02
     if (MOCK) { form.hidden = true; $('thanks').hidden = false; $('thanks').textContent = 'Mock-up: nothing was sent. On the website this sends your choices and figure to us, and we reply to set up the call.'; return; }
     var note = $('other').value.trim();
     button.disabled = true; say('Sending\u2026');
+    var token = tsToken; tsReset();
     fetch(form.getAttribute('data-intake'), { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: f.name.value.trim() || '(no name given)', contact: f.contact.value, business: '',
-        about: ('[estimate page] ' + state.text + (note ? ' Note: ' + note : '')).slice(0, 1900), website: f.website.value, elapsed_ms: Date.now() - started, page: location.pathname }) })
+        about: ('[estimate page] ' + state.text + (note ? ' Note: ' + note : '')).slice(0, 1900), website: f.website.value, elapsed_ms: Date.now() - started, page: location.pathname, 'cf-turnstile-response': token }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return { r: r, b: b }; }); })
       .then(function (x) {
         if (x.r.ok && x.b.ok) { form.hidden = true; $('thanks').hidden = false; return; }

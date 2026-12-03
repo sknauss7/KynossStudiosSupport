@@ -185,12 +185,27 @@
     });
     if (hits.length) $("#ks-404-maybe").hidden = false;
   }
-  /* ---- contact form (home): posts to the kynoss-intake Worker ---- */
+  /* ---- contact form (home, systems): posts to the kynoss-intake Worker ---- */
   $$("form[data-ks-intake]").forEach(function (form) {
     var started = Date.now();
     var status = $(".ks-form-status", form);
     var button = $("button[type=submit]", form);
     var say = function (text, bad) { status.textContent = text; status.classList.toggle("is-bad", !!bad); };
+    /* Cloudflare Turnstile: one widget above the button; its token goes in the post as cf-turnstile-response. */
+    var tsId = null, tsToken = "", tsBox = document.createElement("div");
+    form.insertBefore(tsBox, $(".ks-form-foot", form) || button);
+    function tsMount() {
+      if (tsId !== null) return;
+      var go = function () {
+        if (tsId !== null) return;
+        tsId = turnstile.render(tsBox, { sitekey: "0x4AAAAAAGehUkmlAdGaOvaE", size: "flexible", appearance: "interaction-only",
+          callback: function (t) { tsToken = t; }, "expired-callback": function () { tsToken = ""; }, "error-callback": function () { tsToken = ""; } });
+      };
+      if (window.turnstile) return go();
+      var s = document.createElement("script"); s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true; s.onload = go; document.head.appendChild(s);
+    }
+    function tsReset() { tsToken = ""; if (tsId !== null) { try { turnstile.reset(tsId); } catch (e) {} } }
+    tsMount();
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var f = form.elements;
@@ -200,11 +215,13 @@
       }
       button.disabled = true;
       say("Sending…");
+      var token = tsToken; tsReset();
       fetch(form.getAttribute("data-ks-intake"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: f.name.value, contact: f.contact.value, business: f.business.value, about: f.about.value,
-                               website: f.website.value, elapsed_ms: Date.now() - started, page: location.pathname })
+                               website: f.website.value, elapsed_ms: Date.now() - started, page: location.pathname,
+                               "cf-turnstile-response": token })
       }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return { r: r, b: b }; }); })
         .then(function (x) {
           if (x.r.ok && x.b.ok) {
