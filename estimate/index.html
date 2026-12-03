@@ -129,6 +129,8 @@ h1 { font: 750 clamp(30px, 6vw, 46px)/1.08 var(--display); letter-spacing: -0.02
 .status.bad { color: #FFB4AB; }
 .said a { color: inherit; font-weight: 650; }
 .said { font-size: 15px; background: var(--screen-line); border-radius: 10px; padding: 12px; }
+.said .book { display: block; margin-top: 10px; }
+.said a.cta { display: flex; align-items: center; justify-content: center; margin-top: 8px; color: #2B54E0; font-weight: 700; text-decoration: none; }
 .fine { color: var(--screen-dim); font-size: 14px; }
 .fine a { color: var(--screen-ink); }
 
@@ -381,7 +383,19 @@ h1 { font: 750 clamp(30px, 6vw, 46px)/1.08 var(--display); letter-spacing: -0.02
         about: ('[estimate page] ' + state.text + (note ? ' Note: ' + note : '')).slice(0, 1900), website: f.website.value, elapsed_ms: Date.now() - started, page: location.pathname, 'cf-turnstile-response': token }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return { r: r, b: b }; }); })
       .then(function (x) {
-        if (x.r.ok && x.b.ok) { form.hidden = true; $('thanks').hidden = false; return; }
+        if (x.r.ok && x.b.ok) {
+          form.hidden = true; $('thanks').hidden = false;
+          /* When the handler returns a personal booking link, the thanks line ends with it. */
+          try {
+            if (typeof x.b.book === 'string' && x.b.book.indexOf('https://kynossstudios.com/') === 0) {
+              var line = document.createElement('span'), pick = document.createElement('a');
+              line.className = 'book'; line.textContent = 'Or pick a time for your call now. ';
+              pick.className = 'cta'; pick.textContent = 'Pick a time'; pick.setAttribute('href', x.b.book); pick.setAttribute('rel', 'noopener');
+              line.appendChild(pick); $('thanks').appendChild(line);
+            }
+          } catch (e) {}
+          return;
+        }
         button.disabled = false;
         if (x.b.error === 'contact') say('That email or phone number doesn\'t look right. Could you check it?', true);
         else if (x.b.error === 'rate') say('That\'s a lot of messages in a short time. Please try again in an hour, or email us.', true);

@@ -148,6 +148,7 @@ form.start button[disabled] { opacity: .6; }
 @media (prefers-color-scheme: dark) { .status.bad { color: #FF8A80; } }
 .thanks { padding: 16px; border-radius: 16px; border: 1px solid var(--line); background: color-mix(in srgb, var(--ok) 10%, var(--surface)); font-weight: 600; }
 .thanks span { display: block; font-weight: 400; color: var(--slate); margin-top: 4px; }
+.thanks .btn { margin-top: 10px; }
 .other { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 15px; color: var(--slate); }
 .legal { margin: 10px 2px 0; font-size: 12.5px; line-height: 1.45; color: var(--slate); }
 [hidden] { display: none !important; }
@@ -348,6 +349,16 @@ html { scroll-behavior: smooth; }
       .then(function (x) {
         if (x.r.ok && x.b.ok) {
           form.hidden = true; form.nextElementSibling.hidden = false;
+          /* When the handler returns a personal booking link, the thanks panel ends with it. */
+          try {
+            if (typeof x.b.book === "string" && x.b.book.indexOf("https://kynossstudios.com/") === 0) {
+              var line = document.createElement("span"), pick = document.createElement("a");
+              line.textContent = "Or pick a time for your call now. ";
+              pick.className = "btn main"; pick.textContent = "Pick a time"; pick.setAttribute("href", x.b.book);
+              pick.setAttribute("rel", "noopener"); pick.setAttribute("data-ev", "booklink");
+              line.appendChild(pick); form.nextElementSibling.appendChild(line);
+            }
+          } catch (e) {}
           /* Tell Google a message was delivered, with nothing typed in the form; only where its tag loaded. */
           try { if (window.gtag) gtag("event", "generate_lead", { page_type: "calls" }); } catch (e) {}
           return;
