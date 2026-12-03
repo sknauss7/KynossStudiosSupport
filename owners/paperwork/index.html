@@ -315,15 +315,25 @@ html { scroll-behavior: smooth; }
   var form = document.querySelector("form.start"); if (!form) return;
   var started = Date.now(), status = form.querySelector(".status"), button = form.querySelector("button");
   function say(t, bad) { status.textContent = t; status.className = "status" + (bad ? " bad" : ""); }
+  /* Cloudflare refused or failed the check: say so, with the address as a real link (nodes built here, no innerHTML). */
+  function sayCheck() {
+    var a = document.createElement("a");
+    status.textContent = ""; status.className = "status bad";
+    a.setAttribute("href", "mailto:support@kynossstudios.com"); a.textContent = "support@kynossstudios.com";
+    status.appendChild(document.createTextNode("We couldn't confirm you're not a robot. Please try again, or email "));
+    status.appendChild(a); status.appendChild(document.createTextNode("."));
+  }
   /* Cloudflare Turnstile: one widget above the button; its token goes in the post as cf-turnstile-response. */
-  var tsId = null, tsToken = "", tsBox = document.createElement("div");
+  var tsId = null, tsToken = "", tsFailed = false, tsBox = document.createElement("div");
   button.parentNode.insertBefore(tsBox, button);
   function tsMount() {
     if (tsId !== null) return;
     var go = function () {
       if (tsId !== null) return;
       tsId = turnstile.render(tsBox, { sitekey: "0x4AAAAAAGehUkmlAdGaOvaE", size: "flexible", appearance: "interaction-only",
-        callback: function (t) { tsToken = t; }, "expired-callback": function () { tsToken = ""; }, "error-callback": function () { tsToken = ""; } });
+        callback: function (t) { tsToken = t; tsFailed = false; }, "expired-callback": function () { tsToken = ""; },
+        /* Returning true tells Turnstile the error is handled, so it skips its own console warning (Cloudflare docs, Turnstile client-side errors). */
+        "error-callback": function () { tsToken = ""; tsFailed = true; if (!button.disabled) sayCheck(); return true; } });
     };
     if (window.turnstile) return go();
     var s = document.createElement("script"); s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true; s.onload = go; document.head.appendChild(s);
@@ -338,6 +348,7 @@ html { scroll-behavior: smooth; }
       say("Please add an email or phone number so we can reply.", true); return;
     }
     /* Turnstile showed its tick box and it isn't ticked yet: don't post, leave the widget and the form as they are. */
+    if (tsId !== null && window.turnstile && !tsToken && tsFailed) { sayCheck(); return; }
     if (tsId !== null && window.turnstile && !tsToken) { say("One more step: tick the \"Verify you are human\" box above the button, then press Send again.", true); return; }
     button.disabled = true; say("Sending\u2026");
     var token = tsToken; tsReset();
@@ -363,7 +374,8 @@ html { scroll-behavior: smooth; }
           return;
         }
         button.disabled = false;
-        if (x.b.error === "contact") say("That email or phone number doesn't look right. Could you check it?", true);
+        if (x.r.status === 403 && x.b.error === "check") sayCheck();
+        else if (x.b.error === "contact") say("That email or phone number doesn't look right. Could you check it?", true);
         else if (x.b.error === "rate") say("That's a lot of messages in a short time. Please try again in an hour, or email us.", true);
         else say("Something went wrong sending that. Please try again, or email us.", true);
       })
