@@ -114,7 +114,8 @@
     ],
     [
       "What does it cost?",
-      "One flat monthly price, with no setup fee. We make a free example for your business first, walk you through it on a 20-minute call and give you the price after that. You pay nothing until you decide to go ahead."
+      "One flat monthly price, with no setup fee. We make a free example for your business first, walk you through it on a 20-minute call and give you the price after that. You pay nothing until you decide to go ahead. Want a rough figure first?",
+      ["/estimate/", "See roughly what yours would cost"]
     ],
     [
       "What happens once it's built?",

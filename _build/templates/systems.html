@@ -364,8 +364,8 @@
       <h2 class="ks-display ks-h2" id="faq-h">Questions people ask</h2>
     </div>
     <div class="ks-faq">
-      {%- for q, a in faq %}
-      <details><summary>{{ q }}</summary><p>{{ a }}</p></details>
+      {%- for f in faq %}
+      <details><summary>{{ f[0] }}</summary><p>{{ f[1] }}{% if f|length > 2 %} <a href="{{ f[2][0] }}">{{ f[2][1] }}</a>.{% endif %}</p></details>
       {%- endfor %}
     </div>
   </div>
