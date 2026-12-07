@@ -242,7 +242,7 @@ h1 { font: 750 clamp(30px, 6vw, 46px)/1.08 var(--display); letter-spacing: -0.02
 (function () {
   var MOCK = false;
   var PLAN = { solo: ['Solo', 89, 25, '1-2 people'], crew: ['Crew', 129, 59, '3-6 people'], team: ['Team', 199, 149, '7-10 people'] };
-  var NO_TEXT = 25, LIGHT_AI = 10, BUSY_TEXT = 30, BUSY_AI = 10, LANG = 15, PHOTO = 10;
+  var NO_TEXT = 25, LIGHT_AI = 10, BUSY_TEXT = 30, BUSY_AI = 10, LANG = 15, PHOTO = 10, DOMAIN = 1;  /* DOMAIN: a standard .com at cost, about $11 a year, rounded to the month (Steven, 2026-12-07) */
   /* id, name, description, texts customers (1 or 0), AI weight (under 5 in total counts as light), ticked at the start */
   var GROUPS = [
     ['Customers', [
@@ -253,7 +253,8 @@ h1 { font: 750 clamp(30px, 6vw, 46px)/1.08 var(--display); letter-spacing: -0.02
       ['booking', 'Bookings and reminders', 'Customers pick a time and hear before the visit.', 1, 0, 1],
       ['follow', 'Follow-ups', 'Nobody who asked for a quote is forgotten.', 1, 0, 0],
       ['reviews', 'Review requests', 'Asked after a good job, at the right time.', 1, 0, 0],
-      ['site', 'A website for your business', 'No website yet? We build and host one, with a standard .com name set up for you. Have one? We connect it to your system, or rebuild it. Included.', 0, 0, 0],
+      ['siteneed', 'I need a website', 'We build and host it, and set up a standard .com name for you. The name is yours.', 0, 0, 0],
+      ['sitehave', 'I have a website', 'You keep your site and your domain name. We connect it to your system, or rebuild it and host it for you.', 0, 0, 0],
       ['lang', 'Multi-language support', 'Customers and crew write in their language. You read in yours. One price, however many languages.', 0, 15, 0]]],
     ['Money', [
       ['invoices', 'Invoices', 'Made from the job, ready to send.', 0, 0, 1],
@@ -286,6 +287,7 @@ h1 { font: 750 clamp(30px, 6vw, 46px)/1.08 var(--display); letter-spacing: -0.02
     var t = '';
     if (p[0] === 'lang') t += '<span class="tag mv">+ $' + LANG + ' a month</span>';
     if (p[0] === 'photoq') t += '<span class="tag mv">+ $' + PHOTO + ' a month</span>';
+    if (p[0] === 'siteneed') t += '<span class="tag mv">+ $' + DOMAIN + ' a month for the domain name</span>';
     if (p[3]) t += '<span class="tag">Texts customers</span>';
     if (p[4] >= 2) t += '<span class="tag">Uses AI</span>';
     return t ? '<span class="tags">' + t + '</span>' : '';
@@ -297,6 +299,10 @@ h1 { font: 750 clamp(30px, 6vw, 46px)/1.08 var(--display); letter-spacing: -0.02
         '><span><span class="box">' + CHECK + '</span><span class="t"><b>' + p[1] + '</b><small>' + p[2] + '</small>' + tags(p) + '</span></span></label>';
     }).join('') + '</div></details>';
   }).join('');
+  /* a business either needs a site or has one: ticking one clears the other */
+  [['siteneed', 'sitehave'], ['sitehave', 'siteneed']].forEach(function (pr) {
+    $('p-' + pr[0]).addEventListener('change', function () { if (this.checked) $('p-' + pr[1]).checked = false; });
+  });
   if (q.size && $('size-' + q.size)) $('size-' + q.size).checked = true;
   if (q.calls ? q.calls === '1' : q['for'] === 'calls') $('calls').checked = true;
 
@@ -324,13 +330,14 @@ h1 { font: 750 clamp(30px, 6vw, 46px)/1.08 var(--display); letter-spacing: -0.02
       rows = line('11 or more people', 'priced per person') + line('Calls answered', calls ? 'in your quote' : 'not chosen');
       state.text = '11+ people, priced per person; ' + (busy ? 'busy line' : 'steady') + '; calls answered: ' + (calls ? 'yes' : 'no');
     } else {
-      var total = plan[1] + (calls ? plan[2] : 0) + busyAdd + (has('lang') ? LANG : 0) + (has('photoq') ? PHOTO : 0) - (texts ? 0 : NO_TEXT) - (lightAI ? LIGHT_AI : 0);
+      var total = plan[1] + (calls ? plan[2] : 0) + busyAdd + (has('lang') ? LANG : 0) + (has('photoq') ? PHOTO : 0) + (has('siteneed') ? DOMAIN : 0) - (texts ? 0 : NO_TEXT) - (lightAI ? LIGHT_AI : 0);
       big = '$' + total; per = 'a month'; sub = 'a month, roughly · no setup fee'; words = false;
       rows = line(plan[0] + ' plan', '$' + plan[1]);
       if (calls) rows += line('Calls answered', '+ $' + plan[2]);
       if (busyAdd) rows += line('A busy line', '+ $' + busyAdd);
       if (has('photoq')) rows += line('Quotes from photos', '+ $' + PHOTO);
       if (has('lang')) rows += line('Multi-language support', '+ $' + LANG);
+      if (has('siteneed')) rows += line('Domain name for your website', '+ $' + DOMAIN);
       if (!texts) rows += line('No texting to customers', '− $' + NO_TEXT, 'down');
       if (lightAI) rows += line('Light on AI', '− $' + LIGHT_AI, 'down');
       state.text = 'About $' + total + ' a month (' + plan[0] + ', ' + plan[3] + '); ' + (busy ? 'busy line' : 'steady') + '; calls answered: ' + (calls ? 'yes' : 'no');
