@@ -431,7 +431,7 @@ main[style*="--app"], .ks-appscope { --app-ink: color-mix(in srgb, var(--app) 72
 .ks-flows li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; }
 .ks-flows svg { width: 20px; height: 20px; margin-top: 2px; color: var(--app-ink); }
 .ks-linklist { list-style: none; padding: 0; display: grid; gap: 8px; }
-@media (max-width: 900px) { .ks-appbody { grid-template-columns: 1fr; } .ks-aside { position: static; } }
+@media (max-width: 900px) { .ks-appbody { grid-template-columns: minmax(0, 1fr); } .ks-aside { position: static; min-width: 0; } .ks-aside dd { overflow-wrap: anywhere; } }
 .ks-related { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
 .ks-related a { display: grid; grid-template-columns: 48px 1fr; gap: 2px 12px; align-items: center; text-decoration: none; color: var(--ink); padding: 10px; margin: -10px; border-radius: 14px; }
 .ks-related a:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
