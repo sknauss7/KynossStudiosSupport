@@ -606,15 +606,10 @@ def main():
         pages.append(p)
         return p
 
-    # /systems/ is owned by the Systems workspace: its words live in _build/systems.json, its styles in assets/systems.css
-    sysd = json.loads((BUILD / "systems.json").read_text())
-    fill = {"apps": len(site["live"]), "updates": stats["updates"]}
-    for c in sysd["cases"]:
-        c["win"] = [w.format(**fill) for w in c["win"]]
-    # Home leads with custom systems; the apps are the track record (Steven, 2026-10-14). It shows Systems' cases read-only.
+    # Home is the short company page (information only, Steven 2026-12-08).
     render("home.html", "index.html", page("/", "Kynoss Studios: custom AI-enabled systems",
            "Kynoss Studios builds custom AI-enabled systems: software built around the way an organization already works. Based in Jacksonville, Florida."),
-           cases=sysd["cases"], cases_lede=sysd["cases_lede"], steps=sysd["steps"], stats=stats)
+           stats=stats)
     render("apps.html", "apps/index.html", page("/apps/", "Apps · Kynoss Studios",
            "Every Kynoss Studios app for iPhone, grouped by category, with prices, help and privacy policies.", nav="apps"))
 
@@ -632,13 +627,6 @@ def main():
     render("how.html", "how-we-build/index.html", page("/how-we-build/", "How we build · Kynoss Studios",
            "Kynoss Studios is one developer and Claude. How work moves from written instructions to the App Store, and what keeps it honest.",
            nav="build", og_image_path="/assets/og/how-we-build.png"), stats=stats)
-    og_page(og / "systems.png", sysd["og"]["title"], sysd["og"]["subtitle"])
-    psys = page("/systems/", sysd["page"]["title"], sysd["page"]["description"],
-           nav="systems", og_image_path="/assets/og/systems.png", foot_line=sysd["foot_line"], css="/assets/systems.css",
-                css_v=hashlib.sha1((ROOT / "assets" / "systems.css").read_bytes()).hexdigest()[:10])
-    pages.remove(psys)  # retired 2026-12-08 (Systems 341aac8): the address redirects to home, so it is out of the sitemap and search
-    render("systems.html", "systems/index.html", psys,
-           stats=stats, **{k: v for k, v in sysd.items() if not k.startswith("_") and k not in ("page", "og", "foot_line")})  # every other top-level key reaches the template
     # /guide/ (the field guide): Kynoss owns the templates and assets/guide.css; AgentWorkshop owns the words in _build/guide/*.md.
     # Nothing renders until a page is marked published.
     guides = guide.load(BUILD / "guide")
@@ -688,7 +676,7 @@ def main():
     # /estimate/ and /owners/<type>/ (the price estimator and the search-ad landing pages) were retired on 2026-12-08, when the
     # site became information only (Steven). Their addresses stay and send the visitor to the home page.
     gone = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Kynoss Studios</title><meta name="robots" content="noindex"><link rel="canonical" href="https://kynossstudios.com/"><meta http-equiv="refresh" content="0; url=/"></head><body><p>This page has moved. <a href="/">Go to Kynoss Studios</a>.</p></body></html>\n'
-    for d in ["estimate", "owners/calls", "owners/paperwork", "owners/software"]:
+    for d in ["estimate", "owners/calls", "owners/paperwork", "owners/software", "systems"]:  # /systems/ retired the same day (Systems)
         (ROOT / d).mkdir(parents=True, exist_ok=True)
         (ROOT / d / "index.html").write_text(gone, encoding="utf-8")
     pages.remove(pa)
