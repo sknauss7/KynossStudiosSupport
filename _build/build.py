@@ -633,9 +633,11 @@ def main():
            "Kynoss Studios is one developer and Claude. How work moves from written instructions to the App Store, and what keeps it honest.",
            nav="build", og_image_path="/assets/og/how-we-build.png"), stats=stats)
     og_page(og / "systems.png", sysd["og"]["title"], sysd["og"]["subtitle"])
-    render("systems.html", "systems/index.html", page("/systems/", sysd["page"]["title"], sysd["page"]["description"],
+    psys = page("/systems/", sysd["page"]["title"], sysd["page"]["description"],
            nav="systems", og_image_path="/assets/og/systems.png", foot_line=sysd["foot_line"], css="/assets/systems.css",
-                css_v=hashlib.sha1((ROOT / "assets" / "systems.css").read_bytes()).hexdigest()[:10]),
+                css_v=hashlib.sha1((ROOT / "assets" / "systems.css").read_bytes()).hexdigest()[:10])
+    pages.remove(psys)  # retired 2026-12-08 (Systems 341aac8): the address redirects to home, so it is out of the sitemap and search
+    render("systems.html", "systems/index.html", psys,
            stats=stats, **{k: v for k, v in sysd.items() if not k.startswith("_") and k not in ("page", "og", "foot_line")})  # every other top-level key reaches the template
     # /guide/ (the field guide): Kynoss owns the templates and assets/guide.css; AgentWorkshop owns the words in _build/guide/*.md.
     # Nothing renders until a page is marked published.
@@ -746,7 +748,7 @@ def main():
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="robots" content="noindex">\n'
             '<link rel="canonical" href="{u}">\n<meta http-equiv="refresh" content="0; url={u}">\n'
             '<script>location.replace("{u}");</script>\n</head>\n<body><p>This page has moved to <a href="{u}">{u}</a>.</p></body>\n</html>\n')
-    redirects = {"substrata-marketing.html": "/substrata/", "hoa/index.html": "/systems/"}  # HOA concept page folded into /systems/ 2026-10-08
+    redirects = {"substrata-marketing.html": "/substrata/", "hoa/index.html": "/"}  # HOA concept page folded into /systems/ 2026-10-08; /systems/ retired 2026-12-08, so it goes home
     redirects.update({f"substrata-marketing.{loc}.html": "/substrata/" for loc in LOCALE_NAMES})
     for path, target in redirects.items():
         (ROOT / path).write_text(stub.format(u=site["studio"]["domain"] + target), encoding="utf-8")
