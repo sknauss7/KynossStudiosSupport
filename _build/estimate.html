@@ -129,8 +129,6 @@ h1 { font: 750 clamp(30px, 6vw, 46px)/1.08 var(--display); letter-spacing: -0.02
 .status.bad { color: #FFB4AB; }
 .said a { color: inherit; font-weight: 650; }
 .said { font-size: 15px; background: var(--screen-line); border-radius: 10px; padding: 12px; }
-.said .book { display: block; margin-top: 10px; }
-.said a.cta { display: flex; align-items: center; justify-content: center; margin-top: 8px; color: #2B54E0; font-weight: 700; text-decoration: none; }
 .fine { color: var(--screen-dim); font-size: 14px; }
 .fine a { color: var(--screen-ink); }
 
@@ -242,36 +240,34 @@ h1 { font: 750 clamp(30px, 6vw, 46px)/1.08 var(--display); letter-spacing: -0.02
 (function () {
   var MOCK = false;
   var PLAN = { solo: ['Solo', 89, 25, '1-2 people'], crew: ['Crew', 129, 59, '3-6 people'], team: ['Team', 199, 149, '7-10 people'] };
-  var NO_TEXT = 25, LIGHT_AI = 10, BUSY_TEXT = 30, BUSY_AI = 10, LANG = 15, PHOTO = 10, DOMAIN = 1;  /* DOMAIN: a standard .com at cost, about $11 a year, rounded to the month (Steven, 2026-12-07) */
+  var NO_TEXT = 25, LIGHT_AI = 10, BUSY_TEXT = 30, BUSY_AI = 10, LANG = 15, PHOTO = 10;
   /* id, name, description, texts customers (1 or 0), AI weight (under 5 in total counts as light), ticked at the start */
   var GROUPS = [
     ['Customers', [
-      ['msgs', 'Reply to messages and inquiries', 'Texts, emails and website forms. Written and sent for you, or held for your OK if you prefer.', 1, 11, 1],
-      ['missed', 'Text back missed calls', 'A caller who missed you hears from you anyway.', 1, 0, 0],
+      ['msgs', 'Reply to messages and inquiries', 'Texts, emails and website forms. Drafted for you, sent when you approve.', 1, 11, 1],
+      ['missed', 'Text back missed calls', 'When you miss a call, the caller gets a text back from your business.', 1, 0, 0],
       ['quotes', 'Quotes for your customers', 'Priced from your own price list.', 0, 2, 1],
-      ['photoq', 'Quotes from photos', 'A customer sends pictures. A priced quote comes back from your own price list.', 1, 5, 0],
+      ['photoq', 'Quotes from photos', 'A customer sends pictures. You get a priced draft to approve.', 1, 5, 0],
       ['booking', 'Bookings and reminders', 'Customers pick a time and hear before the visit.', 1, 0, 1],
       ['follow', 'Follow-ups', 'Nobody who asked for a quote is forgotten.', 1, 0, 0],
       ['reviews', 'Review requests', 'Asked after a good job, at the right time.', 1, 0, 0],
-      ['siteneed', 'I need a website', 'We build and host it, and set up a standard .com name for you. The name is yours.', 0, 0, 0],
-      ['sitehave', 'I have a website', 'You keep your site and your domain name. We connect it to your system, or rebuild it and host it for you.', 0, 0, 0],
-      ['lang', 'Multi-language support', 'Customers and crew write in their language. You read in yours. One price, however many languages.', 0, 15, 0]]],
+      ['lang', 'Multi-language support', 'Customers and crew write in their language. You read in yours. One price for every language we support.', 0, 15, 0]]],
     ['Money', [
       ['invoices', 'Invoices', 'Made from the job, ready to send.', 0, 0, 1],
-      ['pay', 'Card payments', 'Customers pay from the invoice. Card fees go to the card processor.', 0, 0, 0],
+      ['pay', 'Card payments', 'Customers pay by card from the invoice, straight into your own payment account. Card fees go to the card processor.', 0, 0, 0],
       ['late', 'Reminders on unpaid invoices', 'Polite, on your schedule.', 1, 0, 0],
       ['receipts', 'Receipts and expenses', 'Snap a photo. It is filed and totaled.', 0, 2, 0]]],
     ['Running the day', [
       ['brief', 'A morning summary', 'Today\'s work and what needs you.', 0, 1, 1],
       ['team', 'Your team\'s schedule', 'Each person gets their day.', 0, 0, 0],
-      ['hours', 'Staff hours', 'Clock in from a phone. Totals ready for payroll.', 0, 0, 0],
-      ['stock', 'Stock and supplies', 'Know what is low before you run out.', 0, 0, 0],
+      ['hours', 'Staff hours', 'Clock in from a phone. Hours totalled for each pay period, ready to export.', 0, 0, 0],
+      ['stock', 'Stock and supplies', 'Keep count of supplies and see what is running low.', 0, 0, 0],
       ['photos', 'Customer records and photos', 'Every job, message and photo under one name.', 0, 0, 0],
       ['app', 'An app for you and your team', 'Alerts and approvals on your phone.', 0, 0, 0]]],
     ['Numbers and current tools', [
       ['dash', 'A live dashboard', 'Sales, jobs and what is owed, on one screen.', 0, 0, 0],
       ['ask', 'Ask your system a question', '"How did March compare to last year?" Answered from your own records.', 0, 2, 0],
-      ['connect', 'Works with software you keep', 'Your records brought over, and shared with a program you want to keep using.', 0, 0, 0]]]
+      ['connect', 'Works with software you keep', 'Your records brought over. Keeping another program? Tell us which, and we\'ll quote connecting it.', 0, 0, 0]]]
   ];
   var PRESET = { paperwork: ['quotes', 'invoices', 'late', 'follow', 'brief'], calls: ['msgs', 'missed', 'booking', 'brief'] };
   var ITEMS = {}; GROUPS.forEach(function (g) { g[1].forEach(function (p) { ITEMS[p[0]] = p; }); });
@@ -287,7 +283,6 @@ h1 { font: 750 clamp(30px, 6vw, 46px)/1.08 var(--display); letter-spacing: -0.02
     var t = '';
     if (p[0] === 'lang') t += '<span class="tag mv">+ $' + LANG + ' a month</span>';
     if (p[0] === 'photoq') t += '<span class="tag mv">+ $' + PHOTO + ' a month</span>';
-    if (p[0] === 'siteneed') t += '<span class="tag mv">+ $' + DOMAIN + ' a month for the domain name</span>';
     if (p[3]) t += '<span class="tag">Texts customers</span>';
     if (p[4] >= 2) t += '<span class="tag">Uses AI</span>';
     return t ? '<span class="tags">' + t + '</span>' : '';
@@ -299,10 +294,6 @@ h1 { font: 750 clamp(30px, 6vw, 46px)/1.08 var(--display); letter-spacing: -0.02
         '><span><span class="box">' + CHECK + '</span><span class="t"><b>' + p[1] + '</b><small>' + p[2] + '</small>' + tags(p) + '</span></span></label>';
     }).join('') + '</div></details>';
   }).join('');
-  /* a business either needs a site or has one: ticking one clears the other */
-  [['siteneed', 'sitehave'], ['sitehave', 'siteneed']].forEach(function (pr) {
-    $('p-' + pr[0]).addEventListener('change', function () { if (this.checked) $('p-' + pr[1]).checked = false; });
-  });
   if (q.size && $('size-' + q.size)) $('size-' + q.size).checked = true;
   if (q.calls ? q.calls === '1' : q['for'] === 'calls') $('calls').checked = true;
 
@@ -330,14 +321,13 @@ h1 { font: 750 clamp(30px, 6vw, 46px)/1.08 var(--display); letter-spacing: -0.02
       rows = line('11 or more people', 'priced per person') + line('Calls answered', calls ? 'in your quote' : 'not chosen');
       state.text = '11+ people, priced per person; ' + (busy ? 'busy line' : 'steady') + '; calls answered: ' + (calls ? 'yes' : 'no');
     } else {
-      var total = plan[1] + (calls ? plan[2] : 0) + busyAdd + (has('lang') ? LANG : 0) + (has('photoq') ? PHOTO : 0) + (has('siteneed') ? DOMAIN : 0) - (texts ? 0 : NO_TEXT) - (lightAI ? LIGHT_AI : 0);
+      var total = plan[1] + (calls ? plan[2] : 0) + busyAdd + (has('lang') ? LANG : 0) + (has('photoq') ? PHOTO : 0) - (texts ? 0 : NO_TEXT) - (lightAI ? LIGHT_AI : 0);
       big = '$' + total; per = 'a month'; sub = 'a month, roughly · no setup fee'; words = false;
       rows = line(plan[0] + ' plan', '$' + plan[1]);
       if (calls) rows += line('Calls answered', '+ $' + plan[2]);
       if (busyAdd) rows += line('A busy line', '+ $' + busyAdd);
       if (has('photoq')) rows += line('Quotes from photos', '+ $' + PHOTO);
       if (has('lang')) rows += line('Multi-language support', '+ $' + LANG);
-      if (has('siteneed')) rows += line('Domain name for your website', '+ $' + DOMAIN);
       if (!texts) rows += line('No texting to customers', '− $' + NO_TEXT, 'down');
       if (lightAI) rows += line('Light on AI', '− $' + LIGHT_AI, 'down');
       state.text = 'About $' + total + ' a month (' + plan[0] + ', ' + plan[3] + '); ' + (busy ? 'busy line' : 'steady') + '; calls answered: ' + (calls ? 'yes' : 'no');
@@ -358,66 +348,25 @@ h1 { font: 750 clamp(30px, 6vw, 46px)/1.08 var(--display); letter-spacing: -0.02
 
   $('f').addEventListener('change', draw);
   $('f').addEventListener('submit', function (e) { e.preventDefault(); });
-  $('cta').addEventListener('click', function () { $('cta').hidden = true; $('send').hidden = false; $('send').elements.contact.focus(); if (!MOCK) tsMount(); });
+  $('cta').addEventListener('click', function () { $('cta').hidden = true; $('send').hidden = false; $('send').elements.contact.focus(); });
 
   var form = $('send'), started = Date.now(), status = form.querySelector('.status'), button = form.querySelector('button');
   function say(t, bad) { status.textContent = t; status.className = 'status' + (bad ? ' bad' : ''); }
-  /* Cloudflare refused or failed the check: say so, with the address as a real link (nodes built here, no innerHTML). */
-  function sayCheck() {
-    var a = document.createElement('a');
-    status.textContent = ''; status.className = 'status bad';
-    a.setAttribute('href', 'mailto:support@kynossstudios.com'); a.textContent = 'support@kynossstudios.com';
-    status.appendChild(document.createTextNode("We couldn't confirm you're not a robot. Please try again, or email "));
-    status.appendChild(a); status.appendChild(document.createTextNode('.'));
-  }
-  /* Cloudflare Turnstile: one widget above the button; its token goes in the post as cf-turnstile-response. */
-  var tsId = null, tsToken = '', tsFailed = false, tsBox = document.createElement('div');
-  button.parentNode.insertBefore(tsBox, button);
-  function tsMount() {
-    if (tsId !== null) return;
-    var go = function () {
-      if (tsId !== null) return;
-      tsId = turnstile.render(tsBox, { sitekey: '0x4AAAAAAGehUkmlAdGaOvaE', size: 'flexible', appearance: 'interaction-only',
-        callback: function (t) { tsToken = t; tsFailed = false; }, 'expired-callback': function () { tsToken = ''; },
-        /* Returning true tells Turnstile the error is handled, so it skips its own console warning (Cloudflare docs, Turnstile client-side errors). */
-        'error-callback': function () { tsToken = ''; tsFailed = true; if (!button.disabled) sayCheck(); return true; } });
-    };
-    if (window.turnstile) return go();
-    var s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async = true; s.onload = go; document.head.appendChild(s);
-  }
-  function tsReset() { tsToken = ''; if (tsId !== null) { try { turnstile.reset(tsId); } catch (e) {} } }
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var f = form.elements;
     if (!f.contact.value.trim()) { say('Please add an email or phone number so we can reply.', true); return; }
     if (MOCK) { form.hidden = true; $('thanks').hidden = false; $('thanks').textContent = 'Mock-up: nothing was sent. On the website this sends your choices and figure to us, and we reply to set up the call.'; return; }
     var note = $('other').value.trim();
-    /* Turnstile showed its tick box and it isn't ticked yet: don't post, leave the widget and the form as they are. */
-    if (tsId !== null && window.turnstile && !tsToken && tsFailed) { sayCheck(); return; }
-    if (tsId !== null && window.turnstile && !tsToken) { say('One more step: tick the "Verify you are human" box above the button, then press Send again.', true); return; }
     button.disabled = true; say('Sending\u2026');
-    var token = tsToken; tsReset();
     fetch(form.getAttribute('data-intake'), { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: f.name.value.trim() || '(no name given)', contact: f.contact.value, business: '',
-        about: ('[estimate page] ' + state.text + (note ? ' Note: ' + note : '')).slice(0, 1900), website: f.website.value, elapsed_ms: Date.now() - started, page: location.pathname, 'cf-turnstile-response': token }) })
+        about: ('[estimate page] ' + state.text + (note ? ' Note: ' + note : '')).slice(0, 1900), website: f.website.value, elapsed_ms: Date.now() - started, page: location.pathname }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return { r: r, b: b }; }); })
       .then(function (x) {
-        if (x.r.ok && x.b.ok) {
-          form.hidden = true; $('thanks').hidden = false;
-          /* When the handler returns a personal booking link, the thanks line ends with it. */
-          try {
-            if (typeof x.b.book === 'string' && x.b.book.indexOf('https://kynossstudios.com/') === 0) {
-              var line = document.createElement('span'), pick = document.createElement('a');
-              line.className = 'book'; line.textContent = 'Or pick a time for your call now. ';
-              pick.className = 'cta'; pick.textContent = 'Pick a time'; pick.setAttribute('href', x.b.book); pick.setAttribute('rel', 'noopener');
-              line.appendChild(pick); $('thanks').appendChild(line);
-            }
-          } catch (e) {}
-          return;
-        }
+        if (x.r.ok && x.b.ok) { form.hidden = true; $('thanks').hidden = false; return; }
         button.disabled = false;
-        if (x.r.status === 403 && x.b.error === 'check') sayCheck();
-        else if (x.b.error === 'contact') say('That email or phone number doesn\'t look right. Could you check it?', true);
+        if (x.b.error === 'contact') say('That email or phone number doesn\'t look right. Could you check it?', true);
         else if (x.b.error === 'rate') say('That\'s a lot of messages in a short time. Please try again in an hour, or email us.', true);
         else say('Something went wrong sending that. Please try again, or email us at support@kynossstudios.com.', true);
       })
