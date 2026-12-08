@@ -682,7 +682,7 @@ def main():
     (ROOT / "card" / "kynoss-studios.vcf").write_text("\r\n".join([
         "BEGIN:VCARD", "VERSION:3.0", f"N:;{site['studio']['name']};;;", f"FN:{site['studio']['name']}", f"ORG:{site['studio']['legal']}",
         f"TEL;TYPE=WORK,VOICE:{card['tel']}", f"EMAIL;TYPE=WORK:{card['email']}", f"URL:{site['studio']['domain']}",
-        "NOTE:AI systems for small businesses. Call to try our AI manager.", "END:VCARD"]) + "\r\n")
+        "NOTE:Custom AI-enabled systems. Call to try our AI manager.", "END:VCARD"]) + "\r\n")
     # /estimate/ and /owners/<type>/ (the price estimator and the search-ad landing pages) were retired on 2026-12-08, when the
     # site became information only (Steven). Their addresses stay and send the visitor to the home page.
     gone = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Kynoss Studios</title><meta name="robots" content="noindex"><link rel="canonical" href="https://kynossstudios.com/"><meta http-equiv="refresh" content="0; url=/"></head><body><p>This page has moved. <a href="/">Go to Kynoss Studios</a>.</p></body></html>\n'
@@ -759,7 +759,7 @@ def main():
         for q, ans in a["faq"]:
             idx.append({"t": q, "d": ans[:140], "a": a["name"], "u": f"/{a['id']}-support.html", "k": "faq"})
     for path, t, d in (("/support/", "Get help with an app", "Support for every app"), ("/how-we-build/", "How we build", "One developer and Claude"),
-                       ("/systems/", "Custom AI systems", "Systems built around the way you work"), ("/about/", "About Kynoss Studios", "Company, contact"),
+                       ("/about/", "About Kynoss Studios", "Company, contact"),
                        ("/privacy/", "Privacy across our apps", "What each app sends"), ("/press/", "Press kit", "Icons, screenshots, contact"),
                        ("/shortfall-doc-fees-by-state.html", "Dealer doc fees by state", "Shortfall's state-by-state doc fee guide"),
                        ("/support/#billing", "Refunds, cancellations and billing", "Refund, cancel subscription, restore purchase: handled by Apple")):
