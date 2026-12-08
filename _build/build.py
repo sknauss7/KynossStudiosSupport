@@ -596,7 +596,7 @@ def main():
         dest.write_text(html_out, encoding="utf-8")
 
     og = ROOT / "assets" / "og"
-    og_page(og / "studio.png", "Hand off the work that eats your week.", "Custom AI systems, and iPhone apps with no ads or tracking.", wall=site["wall"])
+    og_page(og / "studio.png", "Kynoss Studios", "Custom AI-enabled systems, built around the way you work.", wall=site["wall"])
     stats = build_stats()
     pages = []
 
@@ -612,8 +612,8 @@ def main():
     for c in sysd["cases"]:
         c["win"] = [w.format(**fill) for w in c["win"]]
     # Home leads with custom systems; the apps are the track record (Steven, 2026-10-14). It shows Systems' cases read-only.
-    render("home.html", "index.html", page("/", "Kynoss Studios: custom AI systems for small businesses",
-           f"Kynoss Studios designs, builds and runs custom AI systems built around the way you already work. Also {len(site['live'])} iPhone apps, with no ads, accounts or tracking."),
+    render("home.html", "index.html", page("/", "Kynoss Studios: custom AI-enabled systems",
+           "Kynoss Studios builds custom AI-enabled systems: software built around the way an organization already works. Based in Jacksonville, Florida."),
            cases=sysd["cases"], cases_lede=sysd["cases_lede"], steps=sysd["steps"], stats=stats)
     render("apps.html", "apps/index.html", page("/apps/", "Apps · Kynoss Studios",
            "Every Kynoss Studios app for iPhone, grouped by category, with prices, help and privacy policies.", nav="apps"))
@@ -651,7 +651,7 @@ def main():
                         crumbs=[("/", "Home"), ("/guide/", "Field guide"), (None, g["title"])], **gcss),
                    g=g, num=n + 1, guides=guides, prev=guides[n - 1] if n else None, next=guides[n + 1] if n + 1 < len(guides) else None)
     render("about.html", "about/index.html", page("/about/", "About · Kynoss Studios",
-           "Kynoss Studios LLC builds custom AI systems for small businesses, set up around the way they already work. Based in Jacksonville, Florida. We also make iPhone apps.", nav="about"))
+           "Kynoss Studios LLC builds custom AI-enabled systems. Based in Jacksonville, Florida.", nav="about"))
     render("privacy.html", "privacy/index.html", page("/privacy/", "Privacy across our apps · Kynoss Studios",
            "How every Kynoss Studios app handles your data: what stays on your iPhone, what syncs through your iCloud, and what is sent anywhere else."))
     render("texting_terms.html", "texting-terms/index.html", page("/texting-terms/", "Text messaging terms · Kynoss Studios",
@@ -683,14 +683,12 @@ def main():
         "BEGIN:VCARD", "VERSION:3.0", f"N:;{site['studio']['name']};;;", f"FN:{site['studio']['name']}", f"ORG:{site['studio']['legal']}",
         f"TEL;TYPE=WORK,VOICE:{card['tel']}", f"EMAIL;TYPE=WORK:{card['email']}", f"URL:{site['studio']['domain']}",
         "NOTE:AI systems for small businesses. Call to try our AI manager.", "END:VCARD"]) + "\r\n")
-    # /owners/<type>/: the landing page for one search ad each (Kynoss, 2026-11-15). Standalone files copied as they are; noindex, not in the sitemap or search.
-    # /estimate/: the price estimator (Kynoss; Steven, 2026-12-02). A standalone file copied as it is; not in the sitemap or search yet.
-    (ROOT / "estimate").mkdir(exist_ok=True)
-    (ROOT / "estimate" / "index.html").write_text((BUILD / "estimate.html").read_text(encoding="utf-8"), encoding="utf-8")
-    for f in sorted((BUILD / "owners").glob("*.html")):
-        dest = ROOT / "owners" / f.stem / "index.html"
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_text(f.read_text(encoding="utf-8"), encoding="utf-8")
+    # /estimate/ and /owners/<type>/ (the price estimator and the search-ad landing pages) were retired on 2026-12-08, when the
+    # site became information only (Steven). Their addresses stay and send the visitor to the home page.
+    gone = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Kynoss Studios</title><meta name="robots" content="noindex"><link rel="canonical" href="https://kynossstudios.com/"><meta http-equiv="refresh" content="0; url=/"></head><body><p>This page has moved. <a href="/">Go to Kynoss Studios</a>.</p></body></html>\n'
+    for d in ["estimate", "owners/calls", "owners/paperwork", "owners/software"]:
+        (ROOT / d).mkdir(parents=True, exist_ok=True)
+        (ROOT / d / "index.html").write_text(gone, encoding="utf-8")
     pages.remove(pa)
     pages.remove(pb)
     pages.remove(pk)
