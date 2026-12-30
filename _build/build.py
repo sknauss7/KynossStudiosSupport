@@ -596,7 +596,7 @@ def main():
         dest.write_text(html_out, encoding="utf-8")
 
     og = ROOT / "assets" / "og"
-    og_page(og / "studio.png", "Kynoss Studios", "Custom AI-enabled systems, built around the way you work.", wall=site["wall"])
+    og_page(og / "studio.png", "Kynoss Studios", "AI-enabled software, built around the way you work.", wall=site["wall"])
     stats = build_stats()
     pages = []
 
@@ -607,8 +607,8 @@ def main():
         return p
 
     # Home is the short company page (information only, Steven 2026-12-08).
-    render("home.html", "index.html", page("/", "Kynoss Studios: custom AI-enabled systems",
-           "Kynoss Studios builds custom AI-enabled systems: software built around the way an organization already works. Based in Jacksonville, Florida."),
+    render("home.html", "index.html", page("/", "Kynoss Studios: AI-enabled software",
+           "Kynoss Studios makes AI-enabled software: Nossware, for the day-to-day of a business, and its own apps. Based in Jacksonville, Florida."),
            stats=stats)
     render("apps.html", "apps/index.html", page("/apps/", "Apps · Kynoss Studios",
            "Every Kynoss Studios app for iPhone, grouped by category, with prices, help and privacy policies.", nav="apps"))
@@ -641,7 +641,7 @@ def main():
                         crumbs=[("/", "Home"), ("/guide/", "Field guide"), (None, g["title"])], **gcss),
                    g=g, num=n + 1, guides=guides, prev=guides[n - 1] if n else None, next=guides[n + 1] if n + 1 < len(guides) else None)
     render("about.html", "about/index.html", page("/about/", "About · Kynoss Studios",
-           "Kynoss Studios LLC builds custom AI-enabled systems. Based in Jacksonville, Florida.", nav="about"))
+           "Kynoss Studios LLC makes AI-enabled software. Based in Jacksonville, Florida.", nav="about"))
     render("privacy.html", "privacy/index.html", page("/privacy/", "Privacy across our apps · Kynoss Studios",
            "How every Kynoss Studios app handles your data: what stays on your iPhone, what syncs through your iCloud, and what is sent anywhere else."))
     render("texting_terms.html", "texting-terms/index.html", page("/texting-terms/", "Text messaging terms · Kynoss Studios",
@@ -672,7 +672,7 @@ def main():
     (ROOT / "card" / "kynoss-studios.vcf").write_text("\r\n".join([
         "BEGIN:VCARD", "VERSION:3.0", f"N:;{site['studio']['name']};;;", f"FN:{site['studio']['name']}", f"ORG:{site['studio']['legal']}",
         f"TEL;TYPE=WORK,VOICE:{card['tel']}", f"EMAIL;TYPE=WORK:{card['email']}", f"URL:{site['studio']['domain']}",
-        "NOTE:Custom AI-enabled systems. Call to try our AI manager.", "END:VCARD"]) + "\r\n")
+        "NOTE:Makers of Nossware. Call to try our AI manager.", "END:VCARD"]) + "\r\n")
     # /estimate/ and /owners/<type>/ (the price estimator and the search-ad landing pages) were retired on 2026-12-08, when the
     # site became information only (Steven). Their addresses stay and send the visitor to the home page.
     gone = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Kynoss Studios</title><meta name="robots" content="noindex"><link rel="canonical" href="https://kynossstudios.com/"><meta http-equiv="refresh" content="0; url=/"></head><body><p>This page has moved. <a href="/">Go to Kynoss Studios</a>.</p></body></html>\n'

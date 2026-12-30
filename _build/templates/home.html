@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {#- Home, information only (Steven, 2026-12-08: the company site becomes the About version; it sells nothing itself).
-    Who we are, what we make, the apps, how to reach us. No prices, no forms, no calls to action for a sale. #}
+    Who we are, what we make (Nossware and the apps; no custom-build offer, Steven 2026-12-29), how to reach us. No prices, no forms, no calls to action for a sale. #}
 {% block head %}
 <style>.kh-reach { margin: 0 0 72px; }</style>
 {% endblock %}
@@ -8,9 +8,15 @@
 <div class="ks-wrap">
   <header class="ks-pagehead">
     <h1 class="ks-display ks-h1">Kynoss Studios</h1>
-    <p class="ks-lede">We build custom AI-enabled systems: software built around the way an organization already works, with AI inside it to handle the repetitive work. Based in Jacksonville, Florida.</p>
+    <p class="ks-lede">We make software with AI inside it to handle the repetitive work: Nossware, for the day-to-day of a business, and our own apps. Based in Jacksonville, Florida.</p>
     <p><a href="/how-we-build/">How we build</a> · <a href="/about/">About us</a></p>
   </header>
+</div>
+<div class="ks-wrap">
+  <section class="kh-reach" aria-labelledby="noss-h" style="margin-bottom: 40px">
+    <h2 class="ks-display ks-h3" id="noss-h">Nossware</h2>
+    <p>AI-enabled software for the day-to-day of a business, set up around the way it already works. The Nossware store isn&rsquo;t open yet. Write to <a href="mailto:{{ site.studio.email }}?subject=Nossware">{{ site.studio.email }}</a> and we&rsquo;ll tell you when it is.</p>
+  </section>
 </div>
 <section class="ks-section ks-apps-line" aria-labelledby="apps-h">
   <div class="ks-wrap">
